@@ -24,6 +24,64 @@ public class AuthController {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final com.example.OneStopBeautySchoolProject.services.GoogleAuthService googleAuthService;
+    private final com.example.OneStopBeautySchoolProject.repositories.PasswordResetTokenRepository passwordResetTokenRepository;
+    private final com.example.OneStopBeautySchoolProject.services.EmailService emailService;
+
+    @PostMapping("/forgot-password")
+    @org.springframework.transaction.annotation.Transactional
+    public ResponseEntity<?> forgotPassword(@RequestBody java.util.Map<String, String> request) {
+        String email = request.get("email");
+        if (email == null || email.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body("Email is required.");
+        }
+        
+        java.util.Optional<Account> accountOpt = accountRepository.findByEmail(email);
+        if (accountOpt.isPresent()) {
+            Account account = accountOpt.get();
+            // Delete any existing tokens to avoid duplicate token build-up
+            passwordResetTokenRepository.deleteByAccount(account);
+            
+            String token = java.util.UUID.randomUUID().toString();
+            java.time.LocalDateTime expiryDate = java.time.LocalDateTime.now().plusMinutes(15);
+            com.example.OneStopBeautySchoolProject.models.PasswordResetToken resetToken = 
+                new com.example.OneStopBeautySchoolProject.models.PasswordResetToken(token, account, expiryDate);
+            passwordResetTokenRepository.save(resetToken);
+            
+            emailService.sendPasswordResetEmail(account.getEmail(), token);
+        }
+        
+        // Return same message regardless of account presence for security
+        return ResponseEntity.ok(java.util.Map.of("message", "If an account with that email exists, we've sent a password reset link."));
+    }
+
+    @PostMapping("/reset-password")
+    @org.springframework.transaction.annotation.Transactional
+    public ResponseEntity<?> resetPassword(@RequestBody java.util.Map<String, String> request) {
+        String token = request.get("token");
+        String newPassword = request.get("newPassword");
+        
+        if (token == null || token.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body("Token is required.");
+        }
+        if (newPassword == null || newPassword.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body("New password is required.");
+        }
+        
+        com.example.OneStopBeautySchoolProject.models.PasswordResetToken resetToken = 
+            passwordResetTokenRepository.findByToken(token).orElse(null);
+        if (resetToken == null || resetToken.isExpired()) {
+            return ResponseEntity.badRequest().body("Invalid or expired password reset token.");
+        }
+        
+        Account account = resetToken.getAccount();
+        account.setPassword(passwordEncoder.encode(newPassword));
+        accountRepository.save(account);
+        
+        // Delete token after successful reset
+        passwordResetTokenRepository.deleteByAccount(account);
+        
+        return ResponseEntity.ok(java.util.Map.of("message", "Password has been successfully reset."));
+    }
 
     @PostMapping("/google")
     public ResponseEntity<?> googleLogin(@RequestBody java.util.Map<String, String> request) {

@@ -56,4 +56,9 @@ public class LessonController {
     public ResponseEntity<Lesson> removeTopicFromLesson(@PathVariable Long lessonId, @PathVariable Long topicId) {
         return ResponseEntity.ok(lessonService.removeTopicFromLesson(lessonId, topicId));
     }
+
+    @GetMapping("/{lessonId}/topics")
+    public ResponseEntity<List<com.example.OneStopBeautySchoolProject.models.Topic>> getTopicsForLesson(@PathVariable Long lessonId) {
+        return ResponseEntity.ok(lessonService.getTopicsForLesson(lessonId));
+    }
 }

@@ -21,6 +21,11 @@ public class CourseService {
         return courseRepository.findAll();
     }
 
+    public List<Course> getPublishedCourses() {
+        return courseRepository.findByPublishedTrue();
+    }
+
+
     public Course getCourseById(Long id) {
         return courseRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Course not found with id: " + id));
@@ -57,6 +62,7 @@ public class CourseService {
         existing.setDescription(updatedData.getDescription());
         existing.setThumbnailUrl(updatedData.getThumbnailUrl());
         existing.setPrice(updatedData.getPrice());
+        existing.setPublished(updatedData.isPublished());
         return courseRepository.save(existing);
     }
 

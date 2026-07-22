@@ -27,9 +27,16 @@ public class Course {
     
     private Double price = 0.0;
 
+    private boolean published = false;
+
+
     @JsonManagedReference
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CourseLesson> courseLessons = new ArrayList<>();
+    
+    @com.fasterxml.jackson.annotation.JsonManagedReference(value = "course-pricing")
+    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CoursePricingOption> pricingOptions = new ArrayList<>();
     
     @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"courses", "questions"})
     @ManyToMany

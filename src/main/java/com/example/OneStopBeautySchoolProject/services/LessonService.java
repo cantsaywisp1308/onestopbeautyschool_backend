@@ -59,4 +59,10 @@ public class LessonService {
         lesson.getTopics().removeIf(t -> t.getId().equals(topicId));
         return lessonRepository.save(lesson);
     }
+
+    public List<com.example.OneStopBeautySchoolProject.models.Topic> getTopicsForLesson(Long lessonId) {
+        Lesson lesson = getLessonById(lessonId);
+        // Force initialization if lazy loaded, though it should be eagerly available within the session
+        return new java.util.ArrayList<>(lesson.getTopics());
+    }
 }

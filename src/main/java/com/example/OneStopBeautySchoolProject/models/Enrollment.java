@@ -27,6 +27,18 @@ public class Enrollment {
     
     private String status = "ACTIVE"; // ACTIVE, COMPLETED, DROPPED
 
+    private Double pricePaid;
+    
+    @Column(unique = true)
+    private String stripeSessionId;
+
+    @Column(length = 500)
+    private String unenrollmentReason;
+
+    private LocalDateTime unenrollmentDate;
+
+    private LocalDateTime expiryDate;
+
     @PrePersist
     protected void onCreate() {
         enrollmentDate = LocalDateTime.now();

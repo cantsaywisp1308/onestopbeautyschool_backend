@@ -17,6 +17,7 @@ public class QuestionService {
 
     private final QuestionRepository questionRepository;
     private final QuestionOptionRepository questionOptionRepository;
+    private final com.example.OneStopBeautySchoolProject.repositories.TopicRepository topicRepository;
 
     // Anyone can fetch questions
     public List<Question> getAllQuestions() {
@@ -36,6 +37,11 @@ public class QuestionService {
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public Question createQuestion(Question question) {
+        if (question.getTopic() != null && question.getTopic().getId() != null) {
+            com.example.OneStopBeautySchoolProject.models.Topic t = topicRepository.findById(question.getTopic().getId()).orElse(null);
+            question.setTopic(t);
+        }
+
         // Ensure bidirectional relationship is set before saving
         if (question.getOptions() != null) {
             for (QuestionOption option : question.getOptions()) {
@@ -52,7 +58,13 @@ public class QuestionService {
 
         existing.setQuestionText(updatedData.getQuestionText());
         existing.setGeneralExplanation(updatedData.getGeneralExplanation());
-        existing.setTopic(updatedData.getTopic()); // Set the new topic
+        
+        if (updatedData.getTopic() != null && updatedData.getTopic().getId() != null) {
+            com.example.OneStopBeautySchoolProject.models.Topic t = topicRepository.findById(updatedData.getTopic().getId()).orElse(null);
+            existing.setTopic(t);
+        } else {
+            existing.setTopic(null);
+        }
 
         existing.getOptions().clear();
         if (updatedData.getOptions() != null) {

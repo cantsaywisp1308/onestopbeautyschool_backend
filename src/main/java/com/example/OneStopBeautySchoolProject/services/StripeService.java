@@ -19,8 +19,8 @@ public class StripeService {
     @Value("${server.servlet.context-path:/}")
     private String contextPath;
 
-    // We'll use this to redirect back to the frontend
-    private final String clientBaseUrl = "http://localhost:3000"; 
+    @Value("${client.base.url:https://onestopbeautyschool.org}")
+    private String clientBaseUrl; 
 
     @PostConstruct
     public void init() {
@@ -28,12 +28,16 @@ public class StripeService {
     }
 
     public String createCheckoutSession(Long courseId, String courseTitle, double price, String studentEmail) throws Exception {
+        return createCheckoutSession(courseId, courseTitle, price, studentEmail, null);
+    }
+
+    public String createCheckoutSession(Long courseId, String courseTitle, double price, String studentEmail, Long pricingOptionId) throws Exception {
         // Stripe expects amounts in cents
         long amountInCents = (long) (price * 100);
 
-        SessionCreateParams params = SessionCreateParams.builder()
+        SessionCreateParams.Builder builder = SessionCreateParams.builder()
                 .setMode(SessionCreateParams.Mode.PAYMENT)
-                .setSuccessUrl(clientBaseUrl + "/student?payment=success")
+                .setSuccessUrl(clientBaseUrl + "/student?payment=success&session_id={CHECKOUT_SESSION_ID}")
                 .setCancelUrl(clientBaseUrl + "/programs?payment=cancelled")
                 .setCustomerEmail(studentEmail)
                 .addLineItem(
@@ -54,10 +58,13 @@ public class StripeService {
                 )
                 // We store the Course ID and Student Email in metadata so we can use it in the Webhook
                 .putMetadata("courseId", String.valueOf(courseId))
-                .putMetadata("studentEmail", studentEmail)
-                .build();
+                .putMetadata("studentEmail", studentEmail);
 
-        Session session = Session.create(params);
+        if (pricingOptionId != null) {
+            builder.putMetadata("pricingOptionId", String.valueOf(pricingOptionId));
+        }
+
+        Session session = Session.create(builder.build());
         return session.getUrl();
     }
 }

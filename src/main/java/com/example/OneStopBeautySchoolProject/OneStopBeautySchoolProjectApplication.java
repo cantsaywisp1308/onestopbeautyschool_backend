@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 @SpringBootApplication
 @EnableEncryptableProperties
+@org.springframework.scheduling.annotation.EnableScheduling
 public class OneStopBeautySchoolProjectApplication {
 
 	public static void main(String[] args) {

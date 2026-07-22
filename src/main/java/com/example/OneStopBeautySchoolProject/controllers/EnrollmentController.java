@@ -38,7 +38,7 @@ public class EnrollmentController {
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Enrollment> updateStatus(@PathVariable Long id, @RequestBody java.util.Map<String, String> body) {
-        return ResponseEntity.ok(enrollmentService.updateStatus(id, body.get("status")));
+        return ResponseEntity.ok(enrollmentService.updateStatus(id, body.get("status"), body.get("unenrollmentReason")));
     }
 
     @DeleteMapping("/{id}")
